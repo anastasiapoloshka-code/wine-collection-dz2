@@ -1,0 +1,30 @@
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      force-response: true
+
+spring:
+  application:
+    name: wine-collection
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/wine_collection}
+    username: ${DB_USERNAME:wine}
+    password: ${DB_PASSWORD:wine}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      separator: "@@"
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG

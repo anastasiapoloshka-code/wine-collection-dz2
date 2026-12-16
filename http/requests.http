@@ -1,0 +1,94 @@
+@baseUrl = http://localhost:8080
+
+### Винодельни
+GET {{baseUrl}}/api/wineries
+
+### Коллекционеры
+GET {{baseUrl}}/api/collectors
+
+### Бутылки первой винодельни
+GET {{baseUrl}}/api/bottles?wineryId=1
+
+### Динамический поиск по двум параметрам
+GET {{baseUrl}}/api/bottles?vintage=2019&wineryId=1
+
+### Бутылка и её сертификат
+GET {{baseUrl}}/api/bottles/1
+
+### Сертификат отдельно
+GET {{baseUrl}}/api/bottles/1/certificate
+
+### Поиск сертификата по номеру, запрос из имени метода
+GET {{baseUrl}}/api/certificates?number=DEMO-001
+
+### Покупки за период, включая граничные даты
+GET {{baseUrl}}/api/purchases?from=2024-03-10&to=2024-04-02
+
+### Итог по покупкам Анны Морозовой
+GET {{baseUrl}}/api/collectors/1/purchases/summary
+
+### Добавить винодельню
+POST {{baseUrl}}/api/wineries
+Content-Type: application/json
+
+{
+  "name": "Янтарный берег",
+  "country": "Россия"
+}
+
+### Зарегистрировать коллекционера
+POST {{baseUrl}}/api/collectors
+Content-Type: application/json
+
+{
+  "fullName": "Олег Серов",
+  "email": "oleg@example.com"
+}
+
+### Добавить бутылку и сертификат одной операцией
+# @name createBottle
+POST {{baseUrl}}/api/bottles
+Content-Type: application/json
+
+{
+  "wineryId": 1,
+  "wineName": "Пино Нуар",
+  "vintage": 2022,
+  "volumeMl": 750,
+  "certificateNumber": "PINOT-2022-001",
+  "issuedOn": "2024-05-01"
+}
+
+### Купить созданную бутылку. Повторный вызов вернёт 409.
+POST {{baseUrl}}/api/purchases
+Content-Type: application/json
+
+{
+  "collectorId": 1,
+  "bottleId": {{createBottle.response.body.$.id}},
+  "purchasedOn": "2024-05-10",
+  "price": 7400.00
+}
+
+### Проверить ошибку 400
+POST {{baseUrl}}/api/purchases
+Content-Type: application/json
+
+{
+  "collectorId": 1,
+  "bottleId": 1,
+  "purchasedOn": "2024-05-10",
+  "price": -1
+}
+
+### Проверить ошибку 404
+GET {{baseUrl}}/api/bottles/999999/certificate
+
+### ДЗ 2 Просмотры бутылки. Открытие GET /api/bottles/1 увеличивает число.
+GET {{baseUrl}}/api/bottles/1/views
+
+### ДЗ 2 Самые дорогие покупки
+GET {{baseUrl}}/api/purchases/ranking?limit=3
+
+### ДЗ 2 Место покупки с ID 1
+GET {{baseUrl}}/api/purchases/ranking/1
